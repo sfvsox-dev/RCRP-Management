@@ -54,7 +54,12 @@ export default {
         .setName('status')
         .setDescription('Check the current session status')
     ),
-
+  
+.addSubcommand(subcommand =>
+  subcommand
+    .setName('vote')
+    .setDescription('Start a session vote')
+)
   category: 'Sessions',
 
   async execute(interaction) {
