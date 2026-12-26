@@ -8,15 +8,15 @@ import {
 import { logger } from '../../utils/logger.js';
 
 // RIVER CITY ROLEPLAY CONFIGURATION
-const SESSION_PERMISSION_ROLE_ID = '1576033973899886733';
-const SESSION_CHANNEL_ID = '1574399994914410507';
+const SESSION_PERMISSION_ROLE_ID = '1586292855624962101';
+const SESSION_CHANNEL_ID = '1586293177583804477';
 
 // SESSION STATE
 let sessionActive = false;
 let sessionHost = null;
 let sessionStartedAt = null;
 
-// FETCH GUILD AND CHECK SESSION PERMISSIONS
+// CHECK SESSION PERMISSIONS
 async function hasSessionPermission(interaction) {
   if (!interaction.guildId) return false;
 
@@ -85,14 +85,14 @@ export default {
 
       if (!hasPermission) {
         return interaction.reply({
-          content: 'You do not have permission to use RCRP session commands.',
+          content: 'You need the **SSU Starter** role to use RCRP session commands.',
           flags: MessageFlags.Ephemeral,
         });
       }
 
       const subcommand = interaction.options.getSubcommand();
 
-      // FETCH ANNOUNCEMENT CHANNEL
+      // FETCH SESSION CHANNEL
       const guild = await interaction.client.guilds.fetch(interaction.guildId);
       const channel = await guild.channels.fetch(SESSION_CHANNEL_ID);
 
@@ -235,3 +235,4 @@ export default {
     }
   },
 };
+
