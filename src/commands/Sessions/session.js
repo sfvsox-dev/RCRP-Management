@@ -7,22 +7,22 @@ import {
 
 import { logger } from '../../utils/logger.js';
 
-// RCRP Configuration
-const SSU_STARTER_ROLE_ID = '1586292855624962101';
-const SESSION_CHANNEL_ID = '1586293177583804477';
+// RIVER CITY ROLEPLAY CONFIGURATION
+const SESSION_PERMISSION_ROLE_ID = '1576033973899886733';
+const SESSION_CHANNEL_ID = '1574399994914410507';
 
-// Session State
+// SESSION STATE
 let sessionActive = false;
 let sessionHost = null;
 let sessionStartedAt = null;
 
-// Check SSU Starter Role
-async function hasSSUStarterRole(interaction) {
+// CHECK SESSION PERMISSIONS
+async function hasSessionPermission(interaction) {
   const member = await interaction.guild.members.fetch(interaction.user.id);
-  return member.roles.cache.has(SSU_STARTER_ROLE_ID);
+  return member.roles.cache.has(SESSION_PERMISSION_ROLE_ID);
 }
 
-// Build RCRP Embed
+// BUILD SESSION EMBED
 function buildSessionEmbed(title, description, color) {
   return new EmbedBuilder()
     .setColor(color)
@@ -68,7 +68,7 @@ export default {
 
   async execute(interaction) {
     try {
-      // Server Check
+      // SERVER CHECK
       if (!interaction.inGuild()) {
         return interaction.reply({
           content: 'This command can only be used inside River City Roleplay.',
@@ -76,20 +76,18 @@ export default {
         });
       }
 
-      // Role Check
-      if (!(await hasSSUStarterRole(interaction))) {
+      // PERMISSION CHECK
+      if (!(await hasSessionPermission(interaction))) {
         return interaction.reply({
-          content: 'You need the **SSU Starter** role to use this command.',
+          content: 'You do not have permission to use RCRP session commands.',
           flags: MessageFlags.Ephemeral,
         });
       }
 
       const subcommand = interaction.options.getSubcommand();
 
-      // Get Session Channel
-      const channel = await interaction.guild.channels.fetch(
-        SESSION_CHANNEL_ID
-      );
+      // FETCH SESSION CHANNEL
+      const channel = await interaction.guild.channels.fetch(SESSION_CHANNEL_ID);
 
       if (!channel || !channel.isTextBased() || !channel.send) {
         return interaction.reply({
