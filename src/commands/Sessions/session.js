@@ -206,10 +206,15 @@ export default {
 
     } catch (error) {
       logger.error('RCRP Session command failed', {
-        error: error.message,
-        guildId: interaction.guildId,
-      });
-
+  error: error.message,
+  stack: error.stack,
+  name: error.name,
+  code: error.code,
+  guildId: interaction.guildId,
+  channelId: SESSION_CHANNEL_ID,
+  userId: interaction.user.id,
+  subcommand: interaction.options.getSubcommand(),
+});
       const response = {
         content: 'Something went wrong while managing the RCRP session.',
         flags: MessageFlags.Ephemeral,
