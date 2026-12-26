@@ -16,9 +16,13 @@ let sessionActive = false;
 let sessionHost = null;
 let sessionStartedAt = null;
 
-// CHECK SESSION PERMISSIONS
+// FETCH GUILD AND CHECK SESSION PERMISSIONS
 async function hasSessionPermission(interaction) {
-  const member = await interaction.guild.members.fetch(interaction.user.id);
+  if (!interaction.guildId) return false;
+
+  const guild = await interaction.client.guilds.fetch(interaction.guildId);
+  const member = await guild.members.fetch(interaction.user.id);
+
   return member.roles.cache.has(SESSION_PERMISSION_ROLE_ID);
 }
 
@@ -77,7 +81,9 @@ export default {
       }
 
       // PERMISSION CHECK
-      if (!(await hasSessionPermission(interaction))) {
+      const hasPermission = await hasSessionPermission(interaction);
+
+      if (!hasPermission) {
         return interaction.reply({
           content: 'You do not have permission to use RCRP session commands.',
           flags: MessageFlags.Ephemeral,
@@ -86,8 +92,9 @@ export default {
 
       const subcommand = interaction.options.getSubcommand();
 
-      // FETCH SESSION CHANNEL
-      const channel = await interaction.guild.channels.fetch(SESSION_CHANNEL_ID);
+      // FETCH ANNOUNCEMENT CHANNEL
+      const guild = await interaction.client.guilds.fetch(interaction.guildId);
+      const channel = await guild.channels.fetch(SESSION_CHANNEL_ID);
 
       if (!channel || !channel.isTextBased() || !channel.send) {
         return interaction.reply({
@@ -206,17 +213,17 @@ export default {
 
     } catch (error) {
       logger.error('RCRP Session command failed', {
-  error: error.message,
-  stack: error.stack,
-  name: error.name,
-  code: error.code,
-  guildId: interaction.guildId,
-  channelId: SESSION_CHANNEL_ID,
-  userId: interaction.user.id,
-  subcommand: interaction.options.getSubcommand(),
-});
+        error: error.message,
+        stack: error.stack,
+        name: error.name,
+        code: error.code,
+        guildId: interaction.guildId,
+        channelId: SESSION_CHANNEL_ID,
+        userId: interaction.user.id,
+      });
+
       const response = {
-        content: 'Something went wrong while managing the RCRP session.',
+        content: 'Something went wrong while managing the RCRP session. Please contact an administrator.',
         flags: MessageFlags.Ephemeral,
       };
 
