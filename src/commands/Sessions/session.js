@@ -79,7 +79,42 @@ export default {
       }
 
       const subcommand = interaction.options.getSubcommand();
+      
+// SESSION VOTE
+if (subcommand === 'vote') {
+  const channel = await interaction.guild.channels.fetch(
+    SESSION_CHANNEL_ID
+  );
 
+  if (!channel || !channel.isTextBased()) {
+    return interaction.reply({
+      content: 'The session announcement channel could not be found.',
+      flags: MessageFlags.Ephemeral,
+    });
+  }
+
+  const embed = buildSessionEmbed(
+    '🗳️ SESSION VOTE',
+    'A Georgia State Roleplay session is being considered!\n\nReact with ✅ if you will be attending.',
+    0x3498db
+  );
+
+  const message = await channel.send({
+    content: '@everyone',
+    embeds: [embed],
+    allowedMentions: { parse: ['everyone'] },
+  });
+
+  await message.react('✅');
+
+  return interaction.reply({
+    content: 'Session vote successfully posted!',
+    flags: MessageFlags.Ephemeral,
+  });
+}
+
+// EXISTING SESSION START CODE
+if (subcommand === 'start') {
       if (subcommand === 'start') {
         if (sessionActive) {
           return interaction.reply({
