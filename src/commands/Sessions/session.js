@@ -7,25 +7,22 @@ import {
 
 import { logger } from '../../utils/logger.js';
 
-// CONFIGURATION
+// RCRP Configuration
 const SSU_STARTER_ROLE_ID = '1586292855624962101';
 const SESSION_CHANNEL_ID = '1586293177583804477';
 
-// SESSION DATA
+// Session State
 let sessionActive = false;
 let sessionHost = null;
 let sessionStartedAt = null;
 
-// CHECK SSU STARTER ROLE
+// Check SSU Starter Role
 async function hasSSUStarterRole(interaction) {
-  const member = await interaction.guild.members.fetch(
-    interaction.user.id
-  );
-
+  const member = await interaction.guild.members.fetch(interaction.user.id);
   return member.roles.cache.has(SSU_STARTER_ROLE_ID);
 }
 
-// SESSION EMBED
+// Build RCRP Embed
 function buildSessionEmbed(title, description, color) {
   return new EmbedBuilder()
     .setColor(color)
@@ -43,47 +40,43 @@ export default {
     .setDescription('Manage River City Roleplay sessions')
     .setDMPermission(false)
 
-    // START
     .addSubcommand(subcommand =>
       subcommand
         .setName('start')
-        .setDescription('Start a roleplay session')
+        .setDescription('Start a River City Roleplay session')
     )
 
-    // END
     .addSubcommand(subcommand =>
       subcommand
         .setName('end')
-        .setDescription('End the current roleplay session')
+        .setDescription('End the current session')
     )
 
-    // STATUS
     .addSubcommand(subcommand =>
       subcommand
         .setName('status')
         .setDescription('Check the current session status')
     )
 
-    // VOTE
     .addSubcommand(subcommand =>
       subcommand
         .setName('vote')
-        .setDescription('Start a session attendance vote')
+        .setDescription('Create a River City Roleplay session vote')
     ),
 
   category: 'Sessions',
 
   async execute(interaction) {
     try {
-      // SERVER CHECK
+      // Server Check
       if (!interaction.inGuild()) {
         return interaction.reply({
-          content: 'This command can only be used in the server.',
+          content: 'This command can only be used inside River City Roleplay.',
           flags: MessageFlags.Ephemeral,
         });
       }
 
-      // ROLE CHECK
+      // Role Check
       if (!(await hasSSUStarterRole(interaction))) {
         return interaction.reply({
           content: 'You need the **SSU Starter** role to use this command.',
@@ -93,64 +86,37 @@ export default {
 
       const subcommand = interaction.options.getSubcommand();
 
-      // FIND SESSION CHANNEL
+      // Get Session Channel
       const channel = await interaction.guild.channels.fetch(
         SESSION_CHANNEL_ID
       );
 
       if (!channel || !channel.isTextBased() || !channel.send) {
         return interaction.reply({
-          content: 'The session announcement channel could not be found.',
+          content: 'The RCRP session announcement channel could not be found.',
           flags: MessageFlags.Ephemeral,
         });
       }
 
-      // SESSION VOTE
-      if (subcommand === 'vote') {
-        const embed = buildSessionEmbed(
-          '🗳️ RIVER CITY SESSION VOTE',
-          '**A River City Roleplay session is being considered!**\n\nReact below to let us know if you will be attending!\n\n✅ = I will attend\n❌ = I cannot attend',
-          0x3498db
-        );
-
-        const message = await channel.send({
-          content: '@everyone',
-          embeds: [embed],
-          allowedMentions: {
-            parse: ['everyone'],
-          },
-        });
-
-        await message.react('✅');
-        await message.react('❌');
-
-        return interaction.reply({
-          content: 'River City session vote successfully posted!',
-          flags: MessageFlags.Ephemeral,
-        });
-      }
-
-      // SESSION START
+      // START SESSION
       if (subcommand === 'start') {
         if (sessionActive) {
           return interaction.reply({
-            content: 'A session is already active.',
+            content: 'A River City Roleplay session is already active.',
             flags: MessageFlags.Ephemeral,
           });
         }
 
         const embed = buildSessionEmbed(
-          '🟢 SESSION ACTIVE',
-          `A new **River City Roleplay** session is now in progress!\n\nJoin the server and get ready to roleplay!\n\n**Session Host:** ${interaction.user}`,
+          '🟢 RIVER CITY ROLEPLAY SESSION STARTED',
+          `**A River City Roleplay session is now starting!**\n\n👤 **Host:** ${interaction.user}\n\nJoin the server and get ready to roleplay!\n\nWe hope to see everyone there!`,
           0x2ecc71
         );
 
         await channel.send({
           content: '@everyone',
           embeds: [embed],
-          allowedMentions: {
-            parse: ['everyone'],
-          },
+          allowedMentions: { parse: ['everyone'] },
         });
 
         sessionActive = true;
@@ -158,36 +124,34 @@ export default {
         sessionStartedAt = Date.now();
 
         return interaction.reply({
-          content: 'Your River City session has successfully started!',
+          content: 'River City Roleplay session successfully started!',
           flags: MessageFlags.Ephemeral,
         });
       }
 
-      // SESSION END
+      // END SESSION
       if (subcommand === 'end') {
         if (!sessionActive) {
           return interaction.reply({
-            content: 'There is no active session to end.',
+            content: 'There is currently no active session.',
             flags: MessageFlags.Ephemeral,
           });
         }
 
         const embed = buildSessionEmbed(
-          '🔴 SESSION ENDED',
-          `The **River City Roleplay** session has officially ended.\n\n**Session Host:** ${sessionHost}\n**Ended By:** ${interaction.user}`,
+          '🔴 RIVER CITY ROLEPLAY SESSION ENDED',
+          `**The River City Roleplay session has officially ended.**\n\n👤 **Host:** ${sessionHost}\n\nThank you to everyone who attended!\n\nWe hope to see you at the next session!`,
           0xe74c3c
         );
 
-        await channel.send({
-          embeds: [embed],
-        });
+        await channel.send({ embeds: [embed] });
 
         sessionActive = false;
         sessionHost = null;
         sessionStartedAt = null;
 
         return interaction.reply({
-          content: 'The River City session has successfully ended!',
+          content: 'River City Roleplay session successfully ended!',
           flags: MessageFlags.Ephemeral,
         });
       }
@@ -198,8 +162,8 @@ export default {
           return interaction.reply({
             embeds: [
               buildSessionEmbed(
-                '⚫ NO ACTIVE SESSION',
-                'There is currently no active River City Roleplay session.',
+                '⚪ RIVER CITY ROLEPLAY SESSION STATUS',
+                'There is currently **no active session**.',
                 0x95a5a6
               ),
             ],
@@ -207,26 +171,49 @@ export default {
           });
         }
 
+        const embed = buildSessionEmbed(
+          '🟢 RIVER CITY ROLEPLAY SESSION STATUS',
+          `**A session is currently active!**\n\n👤 **Host:** ${sessionHost}\n🕒 **Started:** <t:${Math.floor(sessionStartedAt / 1000)}:R>`,
+          0x2ecc71
+        );
+
         return interaction.reply({
-          embeds: [
-            buildSessionEmbed(
-              '🟢 SESSION ACTIVE',
-              `**Session Host:** ${sessionHost}\n**Started:** <t:${Math.floor(sessionStartedAt / 1000)}:R>`,
-              0x2ecc71
-            ),
-          ],
+          embeds: [embed],
+          flags: MessageFlags.Ephemeral,
+        });
+      }
+
+      // SESSION VOTE
+      if (subcommand === 'vote') {
+        const embed = buildSessionEmbed(
+          '🗳️ RIVER CITY ROLEPLAY SESSION VOTE',
+          '**A River City Roleplay session is being considered!**\n\nReact below to let us know if you will be attending!\n\n✅ = **I will attend**\n❌ = **I cannot attend**',
+          0x3498db
+        );
+
+        const message = await channel.send({
+          content: '@everyone',
+          embeds: [embed],
+          allowedMentions: { parse: ['everyone'] },
+        });
+
+        await message.react('✅');
+        await message.react('❌');
+
+        return interaction.reply({
+          content: 'River City Roleplay session vote successfully posted!',
           flags: MessageFlags.Ephemeral,
         });
       }
 
     } catch (error) {
-      logger.error('Session command failed', {
+      logger.error('RCRP Session command failed', {
         error: error.message,
         guildId: interaction.guildId,
       });
 
       const response = {
-        content: 'Something went wrong while managing the River City session.',
+        content: 'Something went wrong while managing the RCRP session.',
         flags: MessageFlags.Ephemeral,
       };
 
