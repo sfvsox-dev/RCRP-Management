@@ -7,10 +7,10 @@ import {
 
 import { logger } from '../../utils/logger.js';
 
-const SSU_STARTER_ROLE_ID = '1586288052681183243';
+const SSU_STARTER_ROLE_ID = '1586292855624962101';
 
 // Change this to your session announcement channel ID.
-const SESSION_CHANNEL_ID = '1581038544535683217';
+const SESSION_CHANNEL_ID = '1586293177583804477';
 
 let sessionActive = false;
 let sessionHost = null;
