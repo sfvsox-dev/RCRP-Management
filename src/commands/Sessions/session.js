@@ -7,13 +7,16 @@ import {
 
 import { logger } from '../../utils/logger.js';
 
+// CONFIGURATION
 const SSU_STARTER_ROLE_ID = '1586292855624962101';
 const SESSION_CHANNEL_ID = '1586293177583804477';
 
+// SESSION DATA
 let sessionActive = false;
 let sessionHost = null;
 let sessionStartedAt = null;
 
+// CHECK SSU STARTER ROLE
 async function hasSSUStarterRole(interaction) {
   const member = await interaction.guild.members.fetch(
     interaction.user.id
@@ -22,6 +25,7 @@ async function hasSSUStarterRole(interaction) {
   return member.roles.cache.has(SSU_STARTER_ROLE_ID);
 }
 
+// SESSION EMBED
 function buildSessionEmbed(title, description, color) {
   return new EmbedBuilder()
     .setColor(color)
@@ -39,34 +43,39 @@ export default {
     .setDescription('Manage River City Roleplay sessions')
     .setDMPermission(false)
 
+    // START
     .addSubcommand(subcommand =>
       subcommand
         .setName('start')
         .setDescription('Start a roleplay session')
     )
 
+    // END
     .addSubcommand(subcommand =>
       subcommand
         .setName('end')
         .setDescription('End the current roleplay session')
     )
 
+    // STATUS
     .addSubcommand(subcommand =>
       subcommand
         .setName('status')
         .setDescription('Check the current session status')
     )
 
+    // VOTE
     .addSubcommand(subcommand =>
       subcommand
         .setName('vote')
-        .setDescription('Start a session vote')
+        .setDescription('Start a session attendance vote')
     ),
 
   category: 'Sessions',
 
   async execute(interaction) {
     try {
+      // SERVER CHECK
       if (!interaction.inGuild()) {
         return interaction.reply({
           content: 'This command can only be used in the server.',
@@ -74,7 +83,7 @@ export default {
         });
       }
 
-      // SSU STARTER ROLE CHECK
+      // ROLE CHECK
       if (!(await hasSSUStarterRole(interaction))) {
         return interaction.reply({
           content: 'You need the **SSU Starter** role to use this command.',
@@ -84,6 +93,7 @@ export default {
 
       const subcommand = interaction.options.getSubcommand();
 
+      // FIND SESSION CHANNEL
       const channel = await interaction.guild.channels.fetch(
         SESSION_CHANNEL_ID
       );
@@ -99,17 +109,20 @@ export default {
       if (subcommand === 'vote') {
         const embed = buildSessionEmbed(
           '🗳️ RIVER CITY SESSION VOTE',
-          'A River City Roleplay session is being considered!\n\nReact with ✅ if you will be attending.',
+          '**A River City Roleplay session is being considered!**\n\nReact below to let us know if you will be attending!\n\n✅ = I will attend\n❌ = I cannot attend',
           0x3498db
         );
 
         const message = await channel.send({
           content: '@everyone',
           embeds: [embed],
-          allowedMentions: { parse: ['everyone'] },
+          allowedMentions: {
+            parse: ['everyone'],
+          },
         });
 
         await message.react('✅');
+        await message.react('❌');
 
         return interaction.reply({
           content: 'River City session vote successfully posted!',
@@ -128,14 +141,16 @@ export default {
 
         const embed = buildSessionEmbed(
           '🟢 SESSION ACTIVE',
-          'A new **River City Roleplay** session is now in progress!\n\nJoin the server and get ready to roleplay!\n\n**Session Host:** ' + interaction.user,
+          `A new **River City Roleplay** session is now in progress!\n\nJoin the server and get ready to roleplay!\n\n**Session Host:** ${interaction.user}`,
           0x2ecc71
         );
 
         await channel.send({
           content: '@everyone',
           embeds: [embed],
-          allowedMentions: { parse: ['everyone'] },
+          allowedMentions: {
+            parse: ['everyone'],
+          },
         });
 
         sessionActive = true;
@@ -159,14 +174,13 @@ export default {
 
         const embed = buildSessionEmbed(
           '🔴 SESSION ENDED',
-          'The River City Roleplay session has officially ended.\n\n**Session Host:** ' +
-            sessionHost +
-            '\n**Ended By:** ' +
-            interaction.user,
+          `The **River City Roleplay** session has officially ended.\n\n**Session Host:** ${sessionHost}\n**Ended By:** ${interaction.user}`,
           0xe74c3c
         );
 
-        await channel.send({ embeds: [embed] });
+        await channel.send({
+          embeds: [embed],
+        });
 
         sessionActive = false;
         sessionHost = null;
@@ -197,11 +211,7 @@ export default {
           embeds: [
             buildSessionEmbed(
               '🟢 SESSION ACTIVE',
-              '**Session Host:** ' +
-                sessionHost +
-                '\n**Started:** <t:' +
-                Math.floor(sessionStartedAt / 1000) +
-                ':R>',
+              `**Session Host:** ${sessionHost}\n**Started:** <t:${Math.floor(sessionStartedAt / 1000)}:R>`,
               0x2ecc71
             ),
           ],
