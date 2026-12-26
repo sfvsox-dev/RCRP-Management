@@ -649,7 +649,3 @@ export function getRandomColor() {
 }
 
 export default botConfig;
-import { SlashCommandBuilder, MessageFlags, PermissionFlagsBits } from 'discord.js';
-import { createEmbed } from '../../utils/embeds.js';
-import { InteractionHelper } from '../../utils/interactionHelper.js';
-import { logger } from '../../utils/logger.js';
